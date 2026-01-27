@@ -4,8 +4,13 @@ import { type Application, type Request, type Response } from "express"
 import { sessions } from "./sessions.js"
 import { questions } from "./data/questionData.js"
 
+import cors from "cors";
+
 const app: Application = express();
 app.use(express.json());
+app.use(cors({
+    origin: "http://localhost:5173",
+}))
 
 const generatesessionid = () => {
     return crypto.randomBytes(16).toString("hex");
@@ -61,6 +66,6 @@ app.get("/sessiondetails", (req, res) => {
     }
     res.json(session);
 })
-app.listen(3000, () => {
-    console.log("Server started on port 3000");
+app.listen(5000, () => {
+    console.log("Server started on port 5000");
 })
