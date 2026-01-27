@@ -1,0 +1,64 @@
+import express from "express";
+import crypto from "crypto";
+import {} from "express";
+import { sessions } from "./sessions.js";
+import { questions } from "./data/questionData.js";
+const app = express();
+app.use(express.json());
+const generatesessionid = () => {
+    return crypto.randomBytes(16).toString("hex");
+};
+app.get("/", (req, res) => {
+    res.send("Hello World!");
+});
+app.post("/start", (req, res) => {
+    // generating a session id 
+    const sessionId = generatesessionid();
+    sessions.set(sessionId, {
+        sessionId,
+        currentIndex: 0,
+        score: 0
+    });
+    res.json({
+        sessionId,
+        question: questions[0]
+    });
+});
+app.post("/answer", (req, res) => {
+    const { sessionId, answer } = req.body;
+    const session = sessions.get(sessionId);
+    if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+    }
+    const currentquestion = questions[session.currentIndex];
+    if (answer === currentquestion?.correctAnswer) {
+        session.score++;
+        session.currentIndex++;
+    }
+    else {
+        session.score--;
+        session.currentIndex++;
+    }
+    if (session.currentIndex < questions.length) {
+        res.json({
+            question: questions[session.currentIndex]
+        });
+    }
+    else {
+        res.json({
+            score: session.score
+        });
+    }
+});
+app.get("/sessiondetails", (req, res) => {
+    const { sessionId } = req.body;
+    const session = sessions.get(sessionId);
+    if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+    }
+    res.json(session);
+});
+app.listen(3000, () => {
+    console.log("Server started on port 3000");
+});
+//# sourceMappingURL=index.js.map
