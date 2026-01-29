@@ -1,11 +1,20 @@
 import express from  "express" ; 
 import dotenv from "dotenv"; 
 import axios from  "axios"; 
+import {rateLimit } from 'express-rate-limit'
 dotenv.config(); 
 
 const app = express(); 
 const port = 5000; 
 
+const limiter = rateLimit({
+    windowMs: 15*60*1000,
+    limit: 2,
+    message: "limit reached- retry again after 15 mins",
+    statusCode: 429
+
+})
+app.use(limiter); 
 // make the post request to the api 
 // using jdoodle for now -mvp 
 app.get("/",(req,res) => {
